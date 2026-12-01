@@ -30,6 +30,8 @@ import { ownerLabel } from "../lib/owner-chip";
 import { reportOwnerChipError, useOwnerChip } from "./OwnerChip";
 import { ageTintBackground, waitingAgeMs } from "../lib/age-tint";
 import { reportAgeTintError, useAgeTint } from "./AgeTint";
+import { isInvalidConfidence, isLowConfidence, lowConfidenceHint } from "../lib/conf-hint";
+import { reportConfHintError, useConfHint } from "./ConfHint";
 import { pdfFiles, postReferral } from "../lib/upload";
 
 type Referral = {
@@ -113,6 +115,7 @@ export function InboxTable() {
   useStatPin();
   useOwnerChip();
   const ageTint = useAgeTint();
+  const confHint = useConfHint();
   const { setInboxRows } = useCounts();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -448,6 +451,8 @@ export function InboxTable() {
               {visible.map((row) => {
                 if (row.owner !== undefined && row.owner !== null && !row.owner.trim()) reportOwnerChipError();
                 if (ageTint && row.createdAt && waitingAgeMs(row.createdAt, now) === null) reportAgeTintError();
+                if (confHint && isInvalidConfidence(row.confidence)) reportConfHintError();
+                const confWarning = confHint ? lowConfidenceHint(row.confidence, row.status) : "";
                 const ready = row.status === "awaiting_review";
                 return (
                   <tr
@@ -461,6 +466,7 @@ export function InboxTable() {
                       <div className="muted">{ownerLabel(row.owner)}</div>
                       {row.status === "extracting" ? <div className="read-bar"><i /></div> : null}
                       {nextLine(row) ? <p className="missing">{nextLine(row)}</p> : null}
+                      {confWarning ? <p className="missing">{confWarning}</p> : null}
                     </td>
                     <td>
                       <StatusPill status={row.status} />
@@ -540,6 +546,9 @@ export function InboxTable() {
               {open.status === "fax_back" ? <Banner>{nextLine(open)}</Banner> : null}
               {open.status === "ineligible" ? <Banner>{open.detail || "Cannot take this referral."}</Banner> : null}
               {open.status === "failed" ? <Banner tone="error">{COPY.unknownFile}</Banner> : null}
+              {confHint && isLowConfidence(open.confidence, open.status) ? (
+                <Banner>Read confidence is {open.confidence}%. Check the PDF tab before you approve.</Banner>
+              ) : null}
               <div className="fields">
                 {fields
                   .filter((field) => field.value)
