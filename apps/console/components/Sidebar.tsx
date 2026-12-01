@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCounts } from "../lib/counts";
 import { Button } from "./Button";
+import { useTabCount } from "./TabCount";
 import { ThemeControl } from "./ThemeControl";
 
 type Props = {
@@ -52,6 +53,7 @@ function NavItem({
 export function Sidebar({ clinicName, userName, role }: Props) {
   const path = usePathname();
   const { counts } = useCounts();
+  useTabCount(counts.inbox);
   const active = (href: string) => path === href || path.startsWith(`${href}/`) || (href === "/auth" && path.startsWith("/prior-auth"));
 
   async function signOut() {
