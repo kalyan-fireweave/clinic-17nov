@@ -36,6 +36,9 @@ const NAMES = new Set([
   "clinic_dup_hint_reached_total",
   "clinic_dup_hint_error_total",
   "clinic_dup_hint_unhealthy",
+  "clinic_conf_hint_reached_total",
+  "clinic_conf_hint_error_total",
+  "clinic_conf_hint_unhealthy",
 ]);
 
 type MetricKind = "counter" | "gauge" | "histogram";
