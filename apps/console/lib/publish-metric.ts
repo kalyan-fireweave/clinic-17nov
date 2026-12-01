@@ -45,6 +45,9 @@ const NAMES = new Set([
   "clinic_review_oldest_reached_total",
   "clinic_review_oldest_error_total",
   "clinic_review_oldest_unhealthy",
+  "clinic_tab_count_reached_total",
+  "clinic_tab_count_error_total",
+  "clinic_tab_count_unhealthy",
 ]);
 
 type MetricKind = "counter" | "gauge" | "histogram";
