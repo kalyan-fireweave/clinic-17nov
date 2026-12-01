@@ -6,5 +6,4 @@ export const controlPoints = defineControlPoints({
   "stat-alert": { local: true },
   "age-tint": { local: true },
   "conf-hint": { local: true },
-  "next-waiting": { local: true },
 });

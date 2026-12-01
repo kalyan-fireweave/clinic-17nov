@@ -118,7 +118,7 @@ export function InboxTable() {
   useOwnerChip();
   const ageTint = useAgeTint();
   const confHint = useConfHint();
-  const nextWaiting = useNextWaiting();
+  useNextWaiting();
   const { setInboxRows } = useCounts();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -322,7 +322,7 @@ export function InboxTable() {
   }, [rows, filter, query, triage]);
 
   const open = rows?.find((row) => row.id === openId) ?? null;
-  const position = nextWaiting && open ? queuePosition(visible, open.id) : null;
+  const position = open ? queuePosition(visible, open.id) : null;
 
   function openReferral(id: string | null) {
     if (!id) return;
