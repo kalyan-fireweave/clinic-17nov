@@ -121,7 +121,7 @@ export function InboxTable() {
   const ageTint = useAgeTint();
   const confHint = useConfHint();
   useNextWaiting();
-  useReviewOldest();
+  const reviewOldest = useReviewOldest();
   const { setInboxRows } = useCounts();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -326,8 +326,8 @@ export function InboxTable() {
 
   const open = rows?.find((row) => row.id === openId) ?? null;
   const position = open ? queuePosition(visible, open.id) : null;
-  const oldest = oldestWaiting(visible, now);
-  if (hasUnreadableWaitingTimestamp(visible)) reportReviewOldestError();
+  const oldest = reviewOldest ? oldestWaiting(visible, now) : null;
+  if (reviewOldest && hasUnreadableWaitingTimestamp(visible)) reportReviewOldestError();
 
   function openReferral(id: string | null) {
     if (!id) return;
