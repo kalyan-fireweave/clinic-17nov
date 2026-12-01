@@ -7,5 +7,4 @@ export const controlPoints = defineControlPoints({
   "age-tint": { local: true },
   "conf-hint": { local: true },
   "review-oldest": { local: true },
-  "tab-count": { local: true },
 });
