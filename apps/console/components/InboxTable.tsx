@@ -32,6 +32,8 @@ import { ageTintBackground, waitingAgeMs } from "../lib/age-tint";
 import { reportAgeTintError, useAgeTint } from "./AgeTint";
 import { isInvalidConfidence, isLowConfidence, lowConfidenceHint } from "../lib/conf-hint";
 import { reportConfHintError, useConfHint } from "./ConfHint";
+import { queuePosition } from "../lib/next-waiting";
+import { reportNextWaitingError, useNextWaiting } from "./NextWaiting";
 import { pdfFiles, postReferral } from "../lib/upload";
 
 type Referral = {
@@ -116,6 +118,7 @@ export function InboxTable() {
   useOwnerChip();
   const ageTint = useAgeTint();
   const confHint = useConfHint();
+  const nextWaiting = useNextWaiting();
   const { setInboxRows } = useCounts();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -319,6 +322,18 @@ export function InboxTable() {
   }, [rows, filter, query, triage]);
 
   const open = rows?.find((row) => row.id === openId) ?? null;
+  const position = nextWaiting && open ? queuePosition(visible, open.id) : null;
+
+  function openReferral(id: string | null) {
+    if (!id) return;
+    if (!rows?.some((row) => row.id === id)) {
+      reportNextWaitingError();
+      return;
+    }
+    setTab("details");
+    setFields([]);
+    setOpenId(id);
+  }
   const duplicates = duplicatePatients(rows ?? []);
   if ((rows ?? []).some((row) => row.patientName === undefined)) reportDupHintError();
   const counts = Object.fromEntries(filters.map(([id]) => [id, (rows ?? []).filter((row) => id === "all" || row.status === id).length]));
@@ -525,6 +540,16 @@ export function InboxTable() {
                 <Button variant="ghost" onClick={() => setConfirm("flag")}>
                   Flag
                 </Button>
+                {position ? (
+                  <>
+                    <Button variant="ghost" disabled={!position.prev} onClick={() => openReferral(position.prev)}>
+                      Previous
+                    </Button>
+                    <Button variant="ghost" disabled={!position.next} onClick={() => openReferral(position.next)}>
+                      Next waiting
+                    </Button>
+                  </>
+                ) : null}
               </>
             ) : open.status === "fax_back" ? (
               <Button variant="primary" disabled>
@@ -543,6 +568,11 @@ export function InboxTable() {
           </div>
           {tab === "details" ? (
             <div className="stack">
+              {position ? (
+                <p className="mono muted">
+                  {position.index + 1} of {position.total} waiting
+                </p>
+              ) : null}
               {open.status === "fax_back" ? <Banner>{nextLine(open)}</Banner> : null}
               {open.status === "ineligible" ? <Banner>{open.detail || "Cannot take this referral."}</Banner> : null}
               {open.status === "failed" ? <Banner tone="error">{COPY.unknownFile}</Banner> : null}
