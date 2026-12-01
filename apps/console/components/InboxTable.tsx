@@ -34,6 +34,8 @@ import { isInvalidConfidence, isLowConfidence, lowConfidenceHint } from "../lib/
 import { reportConfHintError, useConfHint } from "./ConfHint";
 import { queuePosition } from "../lib/next-waiting";
 import { reportNextWaitingError, useNextWaiting } from "./NextWaiting";
+import { formatWaitDuration, hasUnreadableWaitingTimestamp, oldestWaiting } from "../lib/review-oldest";
+import { reportReviewOldestError, useReviewOldest } from "./ReviewOldest";
 import { pdfFiles, postReferral } from "../lib/upload";
 
 type Referral = {
@@ -119,6 +121,7 @@ export function InboxTable() {
   const ageTint = useAgeTint();
   const confHint = useConfHint();
   useNextWaiting();
+  const reviewOldest = useReviewOldest();
   const { setInboxRows } = useCounts();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -323,6 +326,8 @@ export function InboxTable() {
 
   const open = rows?.find((row) => row.id === openId) ?? null;
   const position = open ? queuePosition(visible, open.id) : null;
+  const oldest = reviewOldest ? oldestWaiting(visible, now) : null;
+  if (reviewOldest && hasUnreadableWaitingTimestamp(visible)) reportReviewOldestError();
 
   function openReferral(id: string | null) {
     if (!id) return;
@@ -380,6 +385,16 @@ export function InboxTable() {
                   event.target.value = "";
                 }}
               />
+              {oldest ? (
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => openReferral(oldest.id)}
+                  title={oldest.patientName ? `Open ${oldest.patientName}` : undefined}
+                >
+                  Review oldest ({formatWaitDuration(oldest.ageMs)})
+                </Button>
+              ) : null}
               <Button variant="primary" size="lg" aria-label="Upload" onClick={() => fileRef.current?.click()}>
                 Upload referral
               </Button>
